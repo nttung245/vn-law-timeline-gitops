@@ -22,3 +22,14 @@ redis:
   resources:
     requests: { cpu: 25m, memory: 32Mi }
     limits: { memory: 128Mi }
+
+configs:
+  cm:
+    # Ổ đĩa của kind chỉ được tạo khi có pod dùng nó. Mặc định Argo CD coi ổ đĩa đang chờ là chưa
+    # xong và không tạo pod, nên hai bên chờ nhau mãi. Ổ đĩa hỏng thật vẫn lộ ra ở pod dùng nó.
+    resource.customizations.health.PersistentVolumeClaim: |
+      local phase = obj.status ~= nil and obj.status.phase or "Pending"
+      if phase == "Lost" then
+        return { status = "Degraded", message = "Mất ổ đĩa" }
+      end
+      return { status = "Healthy", message = phase }
