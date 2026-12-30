@@ -1,0 +1,28 @@
+# Ổ đĩa trong cụm. Xóa cụm là mất, nên đây chỉ là chỗ tạm trước khi chuyển sang S3.
+#
+# ReadWriteOnce cho phép nhiều pod dùng chung nếu chúng nằm trên cùng một node, đủ cho cụm kind một
+# node. Cụm nhiều node cần S3.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vnlaw-data
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    # Gỡ ứng dụng khỏi git không được kéo theo dữ liệu.
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 5Gi }
+---
+# Nhật ký của task, để còn xem được sau khi pod bị xóa.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: airflow-logs
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 2Gi }

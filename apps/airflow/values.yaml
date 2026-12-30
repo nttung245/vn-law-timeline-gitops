@@ -1,6 +1,32 @@
 # Phần dùng chung cho mọi môi trường. Khác biệt của từng nơi nằm trong envs/.
 executor: KubernetesExecutor
 
+# Airflow cùng với code và DAG của vn-law-timeline, build từ commit có mã này. Đổi dòng tag là
+# triển khai, revert là quay lui. Dùng cặp default* thay vì images.airflow, vì images.airflow không
+# đổi image trong mẫu pod của task.
+defaultAirflowRepository: ghcr.io/nttung245/vn-law-timeline
+defaultAirflowTag: "5dd018e"
+
+# Mỗi task là một pod tạo từ mẫu này.
+workers:
+  kubernetes:
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { memory: 1Gi }
+    env:
+      - name: VNLAW_DATA
+        value: /data
+    extraVolumes:
+      - name: vnlaw-data
+        persistentVolumeClaim: { claimName: vnlaw-data }
+    extraVolumeMounts:
+      - { name: vnlaw-data, mountPath: /data }
+
+logs:
+  persistence:
+    enabled: true
+    existingClaim: airflow-logs
+
 # Dùng Postgres trong manifests/, vì chart này trỏ tới image của bitnamilegacy đã ngừng cập nhật.
 postgresql:
   enabled: false
