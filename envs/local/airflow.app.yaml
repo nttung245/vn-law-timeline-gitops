@@ -1,0 +1,35 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: airflow
+  namespace: argocd
+  finalizers: [resources-finalizer.argocd.argoproj.io]
+spec:
+  project: default
+  sources:
+    - repoURL: https://airflow.apache.org
+      chart: airflow
+      targetRevision: 1.22.0
+      helm:
+        releaseName: airflow
+        valueFiles:
+          - $config/apps/airflow/values.yaml
+          - $config/envs/local/airflow-values.yaml
+    - repoURL: https://github.com/nttung245/vn-law-timeline-gitops.git
+      targetRevision: main
+      ref: config
+    - repoURL: https://github.com/nttung245/vn-law-timeline-gitops.git
+      targetRevision: main
+      path: apps/airflow/manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: airflow
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff: { duration: 20s, factor: 2, maxDuration: 3m }

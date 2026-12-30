@@ -1,0 +1,6 @@
+# Chỉ dùng ở máy: ai mở được cổng 8080 đều là quản trị. Cụm không mở cổng nào ra ngoài, chỉ vào
+# được bằng kubectl port-forward. Môi trường khác phải dùng cách đăng nhập thật.
+config:
+  core:
+    auth_manager: airflow.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager
+    simple_auth_manager_all_admins: "True"

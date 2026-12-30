@@ -1,0 +1,53 @@
+# Phần dùng chung cho mọi môi trường. Khác biệt của từng nơi nằm trong envs/.
+executor: KubernetesExecutor
+
+# Dùng Postgres trong manifests/, vì chart này trỏ tới image của bitnamilegacy đã ngừng cập nhật.
+postgresql:
+  enabled: false
+data:
+  metadataSecretName: airflow-db
+
+# Secret do bootstrap/up.sh tạo. Để chart tự sinh thì Argo CD sẽ thấy giá trị mới mỗi lần so sánh.
+fernetKeySecretName: airflow-fernet
+apiSecretKeySecretName: airflow-api
+jwtSecretName: airflow-jwt
+
+# Theo hướng dẫn của Airflow khi cài bằng Argo CD, nếu không thì bước migrate không chạy.
+migrateDatabaseJob:
+  useHelmHooks: false
+  applyCustomEnv: false
+  jobAnnotations:
+    argocd.argoproj.io/hook: Sync
+createUserJob:
+  enabled: false
+
+config:
+  core:
+    load_examples: "False"
+
+# KubernetesExecutor không cần hàng đợi. Để bật thì chart sinh mật khẩu mới ở mỗi lần dựng.
+redis:
+  enabled: false
+
+# Bật lại cùng lúc với Prometheus.
+statsd:
+  enabled: false
+
+scheduler:
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { memory: 1Gi }
+apiServer:
+  resources:
+    requests: { cpu: 100m, memory: 512Mi }
+    limits: { memory: 1536Mi }
+dagProcessor:
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 768Mi }
+triggerer:
+  persistence:
+    enabled: false
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 768Mi }

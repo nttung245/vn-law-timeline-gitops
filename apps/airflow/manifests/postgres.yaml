@@ -1,0 +1,56 @@
+# Cơ sở dữ liệu nội bộ của Airflow: lịch chạy, trạng thái từng bước. Không chứa dữ liệu luật.
+apiVersion: v1
+kind: Service
+metadata:
+  name: airflow-db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  clusterIP: None
+  selector: { app: airflow-db }
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: airflow-db
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  serviceName: airflow-db
+  replicas: 1
+  selector:
+    matchLabels: { app: airflow-db }
+  template:
+    metadata:
+      labels: { app: airflow-db }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17.12
+          env:
+            - { name: POSTGRES_USER, value: airflow }
+            - { name: POSTGRES_DB, value: airflow }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: airflow-db, key: password }
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: [pg_isready, -U, airflow, -h, 127.0.0.1]
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: { storage: 2Gi }

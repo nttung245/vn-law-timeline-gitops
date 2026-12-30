@@ -1,0 +1,21 @@
+# Ứng dụng gốc: mọi file trong envs/local là một ứng dụng mà Argo CD tự quản.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/nttung245/vn-law-timeline-gitops.git
+    targetRevision: main
+    path: envs/local
+    directory:
+      include: "*.app.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
