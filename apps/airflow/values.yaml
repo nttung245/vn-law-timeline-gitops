@@ -23,7 +23,7 @@ createUserJob:
 
 config:
   core:
-    load_examples: "False"
+    load_examples: "True"
 
 # KubernetesExecutor không cần hàng đợi. Để bật thì chart sinh mật khẩu mới ở mỗi lần dựng.
 redis:
