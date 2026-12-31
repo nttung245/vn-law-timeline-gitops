@@ -19,7 +19,8 @@ Cần Docker, [kind](https://kind.sigs.k8s.io/), kubectl, Helm và khoảng 6 GB
 kubectl --context kind-vnlaw -n argocd get applications
 ```
 
-Xóa cụm: `kind delete cluster --name vnlaw`. Lệnh này xóa luôn lịch sử chạy của Airflow.
+Xóa cụm: `kind delete cluster --name vnlaw`. Lệnh này xóa mọi dữ liệu trong cụm, gồm kết quả của
+pipeline (ổ đĩa `vnlaw-data`), lịch sử chạy và nhật ký của Airflow. Chưa có bản sao lưu nào.
 
 ## Triển khai một thay đổi
 
