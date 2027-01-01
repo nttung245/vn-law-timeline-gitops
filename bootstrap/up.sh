@@ -29,6 +29,17 @@ secret airflow-fernet --from-literal=fernet-key="$(openssl rand -base64 32 | tr 
 secret airflow-api --from-literal=api-secret-key="$(openssl rand -hex 32)"
 secret airflow-jwt --from-literal=jwt-secret="$(openssl rand -hex 64)"
 
+# Chứng chỉ để Airflow đăng nhập AWS, do infra/cluster-cert.sh ở repo vn-law-timeline cấp. Khác với các
+# secret ở trên, phần này luôn được ghi lại, để gia hạn chứng chỉ chỉ cần chạy lại script này.
+identity=${XDG_CONFIG_HOME:-$HOME/.config}/vn-law-timeline
+if [ -f "$identity/config" ]; then
+  k -n airflow create secret generic airflow-aws --dry-run=client -o yaml \
+    --from-file="$identity/airflow.pem" --from-file="$identity/airflow.key" \
+    --from-file="$identity/config" --from-file="$identity/bucket" | k apply -f - >/dev/null
+else
+  echo "Chưa có danh tính AWS ở $identity, nên kết quả chỉ nằm trên ổ đĩa của cụm."
+fi
+
 helm --kube-context "$CONTEXT" upgrade --install argocd argo-cd \
   --repo https://argoproj.github.io/argo-helm --version "$ARGOCD_CHART" \
   --namespace argocd --create-namespace --values argocd-values.yaml --wait --timeout 5m >/dev/null

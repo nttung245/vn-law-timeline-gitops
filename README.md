@@ -19,8 +19,9 @@ Cần Docker, [kind](https://kind.sigs.k8s.io/), kubectl, Helm và khoảng 6 GB
 kubectl --context kind-vnlaw -n argocd get applications
 ```
 
-Xóa cụm: `kind delete cluster --name vnlaw`. Lệnh này xóa mọi dữ liệu trong cụm, gồm kết quả của
-pipeline (ổ đĩa `vnlaw-data`), lịch sử chạy và nhật ký của Airflow. Chưa có bản sao lưu nào.
+Xóa cụm: `kind delete cluster --name vnlaw`. Lệnh này xóa mọi dữ liệu trong cụm, gồm ổ đĩa
+`vnlaw-data`, lịch sử chạy và nhật ký của Airflow. Khi có danh tính AWS, HTML gốc, trí nhớ và kết quả
+mỗi ngày của pipeline đã nằm trên S3, nên cụm mới chạy tiếp được.
 
 ## Triển khai một thay đổi
 
@@ -31,3 +32,7 @@ pipeline (ổ đĩa `vnlaw-data`), lịch sử chạy và nhật ký của Airfl
 ## Secret
 
 Không có secret nào trong git. `bootstrap/up.sh` sinh ngẫu nhiên và chỉ lưu trong cụm.
+
+Riêng `airflow-aws`, chứng chỉ để Airflow đăng nhập AWS, được chép từ `~/.config/vn-law-timeline`. Cách
+cấp và gia hạn nằm trong `infra/README.md` của repo code. Không có nó thì cụm vẫn chạy, chỉ là kết quả
+không lên AWS.

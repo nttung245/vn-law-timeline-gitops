@@ -5,7 +5,7 @@ executor: KubernetesExecutor
 # triển khai, revert là quay lui. Dùng cặp default* thay vì images.airflow, vì images.airflow không
 # đổi image trong mẫu pod của task.
 defaultAirflowRepository: ghcr.io/nttung245/vn-law-timeline
-defaultAirflowTag: "d1aaf74"
+defaultAirflowTag: "50ec20a"
 
 # Mỗi task là một pod tạo từ mẫu này.
 workers:
@@ -16,11 +16,25 @@ workers:
     env:
       - name: VNLAW_DATA
         value: /data
+      # Chưa có secret airflow-aws thì không có biến này, và các bước dùng AWS tự bỏ qua.
+      - name: VNLAW_BUCKET
+        valueFrom:
+          secretKeyRef: { name: airflow-aws, key: bucket, optional: true }
+      - name: VNLAW_DATABASE
+        value: vnlaw_dev
+      - name: VNLAW_WORKGROUP
+        value: vn-law-timeline-dev
+      - name: AWS_CONFIG_FILE
+        value: /etc/vnlaw-aws/config
     extraVolumes:
       - name: vnlaw-data
         persistentVolumeClaim: { claimName: vnlaw-data }
+      # Chứng chỉ để đăng nhập AWS. Chỉ pod chạy việc mới có, giao diện và scheduler thì không.
+      - name: aws-identity
+        secret: { secretName: airflow-aws, optional: true, defaultMode: 0440 }
     extraVolumeMounts:
       - { name: vnlaw-data, mountPath: /data }
+      - { name: aws-identity, mountPath: /etc/vnlaw-aws, readOnly: true }
 
 logs:
   persistence:
